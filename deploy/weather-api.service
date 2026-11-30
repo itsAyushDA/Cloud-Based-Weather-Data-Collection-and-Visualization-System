@@ -1,0 +1,23 @@
+# /etc/systemd/system/weather-api.service
+[Unit]
+Description=Cloud-Based Weather Backend API (Gunicorn)
+After=network.target redis-server.service
+Wants=redis-server.service
+
+[Service]
+User=ubuntu
+Group=www-data
+WorkingDirectory=/home/ubuntu/weather-backend
+EnvironmentFile=/home/ubuntu/weather-backend/.env
+ExecStart=/home/ubuntu/weather-backend/.venv/bin/gunicorn \
+    --workers 4 \
+    --bind 127.0.0.1:5000 \
+    --timeout 30 \
+    --access-logfile - \
+    --error-logfile - \
+    app:app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
